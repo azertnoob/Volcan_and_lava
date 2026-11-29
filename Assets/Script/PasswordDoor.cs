@@ -14,6 +14,9 @@ public class PasswordDoor : MonoBehaviour
     public Transform door;
     public Vector3 openOffset = new Vector3(0f, 3f, 0f);
     public float openSpeed = 2f;
+    public AudioSource audioSource;
+    public AudioClip successSound;
+    [Range(0f, 1f)] public float volume = 1f;
 
     private ThirdPersonController controller;
     private Vector3 closedPosition;
@@ -26,6 +29,10 @@ public class PasswordDoor : MonoBehaviour
         closedPosition = door.position;
         panel.SetActive(false);
         inputField.onSubmit.AddListener(_ => Submit());
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
     }
 
     void Update()
@@ -80,9 +87,12 @@ public class PasswordDoor : MonoBehaviour
 
     public void Submit()
     {
+        if (isOpen)
+            return;
         if (inputField.text == password)
         {
             isOpen = true;
+            PlaySuccessSound();
             HidePanel();
         }
         else
@@ -91,8 +101,23 @@ public class PasswordDoor : MonoBehaviour
             inputField.text = "";
             inputField.ActivateInputField();
         }
-            Debug.Log("Submit called, text = [" + inputField.text + "]");
     }
+
+    void PlaySuccessSound()
+    {
+        if (successSound == null)
+            return;
+
+        if (audioSource != null)
+        {
+            audioSource.PlayOneShot(successSound, volume);
+        }
+        else
+        {
+            AudioSource.PlayClipAtPoint(successSound, transform.position, volume);
+        }
+    }
+
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
